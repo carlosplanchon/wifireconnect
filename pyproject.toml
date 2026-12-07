@@ -32,7 +32,7 @@ requires-python = ">=3.10"
 dependencies = [
     "ifpeek>=1.2.0",
     "jeepney>=0.8",
-    "typer"
+    "typer>=0.16"
 ]
 
 [project.urls]

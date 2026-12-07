@@ -5,6 +5,10 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+  # Every Monday, so that a new release of a dependency that breaks the package
+  # shows up here before a user runs into it.
+  schedule:
+    - cron: "29 6 * * 1"
 
 permissions:
   contents: read
@@ -41,6 +45,28 @@ jobs:
 
       - name: Run tests
         run: pytest
+
+  lowest-direct:
+    # The lowest release that pyproject.toml allows of each direct dependency, on
+    # the oldest supported Python. The other jobs install newer ones, so a lower
+    # bound that stopped working would go unnoticed.
+    name: test (py3.10, lowest direct dependencies)
+    runs-on: ubuntu-latest
+    env:
+      UV_RESOLUTION: lowest-direct
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv and Python 3.10
+        uses: astral-sh/setup-uv@v10.0.1
+        with:
+          enable-cache: true
+          # Its own cache, as it installs other versions than the jobs above.
+          cache-suffix: lowest-direct
+          python-version: "3.10"
+
+      - name: Run tests
+        run: uv run --extra dev pytest
 
   build:
     name: build package
