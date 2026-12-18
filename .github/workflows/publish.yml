@@ -16,6 +16,8 @@ jobs:
       UV_PYTHON: "3.14"  # pin every uv command (run/build) to Python 3.14
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # No uv cache here: what goes to PyPI is built from scratch, never from
       # a cache that another run saved.
